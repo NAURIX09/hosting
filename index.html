@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ServerGuide — Le Guide Complet de l'Hébergement Web</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #08090a;
+  --surface: #111214;
+  --surface2: #1a1c1f;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0ede8;
+  --muted: #8a8783;
+  --accent: #00e5a0;
+  --accent2: #ff6b35;
+  --accent3: #4d9fff;
+  --gold: #f5c842;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CUSTOM CURSOR */
+.cursor {
+  width: 10px; height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(0,229,160,0.4);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: all 0.15s ease;
+}
+body:hover .cursor { opacity: 1; }
+
+/* PROGRESS */
+#progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent3));
+  width: 0%;
+  z-index: 1000;
+  transition: width 0.1s;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 56px;
+  background: rgba(8,9,10,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.nav-logo-dot {
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0,229,160,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(0,229,160,0); }
+}
+
+.nav-links {
+  display: flex;
+  gap: 36px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+  font-weight: 600;
+}
+.nav-links a:hover { color: var(--accent); }
+
+.nav-cta {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px 22px;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 4px;
+  cursor: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,229,160,0.3); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 140px 56px 100px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+}
+
+.hero-glow {
+  position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,229,160,0.08) 0%, transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent);
+  margin-bottom: 32px;
+  opacity: 0;
+  animation: slideIn 0.8s 0.2s forwards;
+}
+
+.hero-eyebrow::before {
+  content: '';
+  width: 32px; height: 1px;
+  background: var(--accent);
+}
+
+h1.hero-title {
+  font-size: clamp(52px, 8vw, 110px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -3px;
+  max-width: 900px;
+  opacity: 0;
+  animation: slideIn 0.9s 0.4s forwards;
+}
+
+h1.hero-title .serif {
+  font-family: 'Instrument Serif', serif;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--accent);
+  letter-spacing: -2px;
+}
+
+.hero-desc {
+  max-width: 520px;
+  margin-top: 36px;
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.75;
+  font-weight: 400;
+  opacity: 0;
+  animation: slideIn 0.9s 0.6s forwards;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 0;
+  margin-top: 72px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  max-width: 680px;
+  opacity: 0;
+  animation: slideIn 0.9s 0.8s forwards;
+}
+
+.hero-stat {
+  flex: 1;
+  padding: 28px 24px;
+  border-right: 1px solid var(--border);
+  position: relative;
+}
+.hero-stat:last-child { border-right: none; }
+
+.hero-stat-val {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--accent);
+  font-family: var(--mono);
+}
+
+.hero-stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 6px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* SECTION BASE */
+section {
+  padding: 100px 56px;
+  border-top: 1px solid var(--border);
+  position: relative;
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 60px;
+  margin-bottom: 64px;
+}
+
+.section-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  padding-top: 8px;
+  flex-shrink: 0;
+}
+
+.section-title {
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+}
+
+.section-title .it {
+  font-family: 'Instrument Serif', serif;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--accent);
+}
+
+.section-sub {
+  font-size: 15px;
+  color: var(--muted);
+  margin-top: 16px;
+  line-height: 1.7;
+  max-width: 480px;
+  font-weight: 400;
+}
+
+/* DEFINITION CARDS */
+.def-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.def-card {
+  background: var(--surface);
+  padding: 40px 36px;
+  transition: background 0.2s;
+  opacity: 0;
+  transform: translateY(16px);
+}
+.def-card.show { animation: cardIn 0.5s forwards; }
+.def-card:hover { background: var(--surface2); }
+
+@keyframes cardIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.def-card-icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+.def-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  letter-spacing: -0.3px;
+}
+
+.def-card p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.75;
+  font-weight: 400;
+}
+
+.chip {
+  display: inline-block;
+  margin-top: 16px;
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  color: var(--muted);
+}
+
+/* TYPES TABS */
+.types-wrap {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 32px;
+}
+
+.types-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.type-tab {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: none;
+  transition: all 0.2s;
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: left;
+}
+
+.type-tab:hover { border-color: var(--border2); color: var(--text); }
+.type-tab.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(0,229,160,0.05);
+}
+
+.type-tab-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  background: var(--surface2);
+  flex-shrink: 0;
+}
+
+.type-panel { display: none; }
+.type-panel.active { display: block; animation: fadeIn 0.3s ease; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.type-panel-inner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 44px;
+  height: 100%;
+}
+
+.type-panel h3 {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  margin-bottom: 8px;
+}
+
+.type-panel .badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+.badge-green { background: rgba(0,229,160,0.12); color: var(--accent); }
+.badge-orange { background: rgba(255,107,53,0.12); color: var(--accent2); }
+.badge-blue { background: rgba(77,159,255,0.12); color: var(--accent3); }
+.badge-gold { background: rgba(245,200,66,0.12); color: var(--gold); }
+
+.type-panel .pitch {
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.75;
+  margin-bottom: 28px;
+  font-weight: 400;
+  border-left: 2px solid var(--accent);
+  padding-left: 16px;
+  font-style: italic;
+}
+
+.spec-table { width: 100%; }
+.spec-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.spec-row:last-child { border-bottom: none; }
+.spec-key { color: var(--muted); font-weight: 400; }
+.spec-val { font-weight: 600; font-family: var(--mono); font-size: 12px; }
+.s-green { color: var(--accent); }
+.s-orange { color: var(--accent2); }
+.s-blue { color: var(--accent3); }
+
+/* PERF SECTION */
+.perf-top {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 40px;
+}
+
+.perf-stat {
+  background: var(--surface);
+  padding: 44px 36px;
+  text-align: center;
+}
+
+.perf-num {
+  font-family: var(--mono);
+  font-size: 52px;
+  font-weight: 500;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.perf-num.a { color: var(--accent); }
+.perf-num.b { color: var(--accent2); }
+.perf-num.c { color: var(--accent3); }
+
+.perf-lbl { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.perf-ctx { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.5; font-weight: 400; }
+
+.perf-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.perf-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 28px;
+  transition: border-color 0.2s;
+}
+.perf-card:hover { border-color: var(--border2); }
+
+.perf-card h4 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  letter-spacing: -0.2px;
+}
+
+.perf-card p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+  font-weight: 400;
+}
+
+.perf-card .tools {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.tool-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 8px;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  color: var(--muted);
+}
+
+/* SECURITE */
+.secu-items {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.secu-item {
+  display: grid;
+  grid-template-columns: 64px 200px 1fr auto;
+  align-items: center;
+  gap: 28px;
+  background: var(--surface);
+  padding: 28px 32px;
+  transition: background 0.2s;
+  opacity: 0;
+  transform: translateX(-20px);
+}
+.secu-item.show { animation: secuIn 0.5s forwards; }
+.secu-item:hover { background: var(--surface2); }
+
+@keyframes secuIn {
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.secu-idx {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.secu-name { font-size: 14px; font-weight: 700; }
+
+.secu-desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+.secu-level {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.lv-crit { background: rgba(255,107,53,0.15); color: var(--accent2); }
+.lv-imp { background: rgba(245,200,66,0.12); color: var(--gold); }
+.lv-bon { background: rgba(0,229,160,0.1); color: var(--accent); }
+
+/* COUT */
+.price-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.price-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px 24px;
+  transition: all 0.2s;
+  opacity: 0;
+  transform: translateY(16px);
+}
+.price-card.show { animation: cardIn 0.5s forwards; }
+.price-card:hover { border-color: var(--border2); transform: translateY(-4px); }
+.price-card.best { border-color: var(--accent); background: rgba(0,229,160,0.04); }
+
+.price-top-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--accent);
+  margin-bottom: 16px;
+  display: block;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.price-type-name {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  letter-spacing: -0.3px;
+}
+
+.price-amount {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--accent);
+  margin-bottom: 24px;
+}
+
+.price-features { list-style: none; }
+.price-feature {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+}
+.price-feature:last-child { border-bottom: none; }
+.price-feature::before { content: '—'; color: var(--accent); font-size: 10px; flex-shrink: 0; }
+
+.cost-alerts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.cost-alert {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px;
+}
+
+.cost-alert h4 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cost-alert p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+  font-weight: 400;
+}
+
+/* CONFIG */
+.config-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  counter-reset: step;
+}
+
+.config-step {
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  align-items: start;
+  gap: 32px;
+  background: var(--surface);
+  padding: 36px 40px;
+  transition: background 0.2s;
+  opacity: 0;
+}
+.config-step.show { animation: fadeIn 0.5s forwards; }
+.config-step:hover { background: var(--surface2); }
+
+.step-n {
+  font-family: var(--mono);
+  font-size: 48px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.05);
+  line-height: 1;
+}
+
+.config-step h4 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  letter-spacing: -0.2px;
+}
+
+.config-step p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.75;
+  font-weight: 400;
+  max-width: 540px;
+}
+
+.step-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
+.step-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  color: var(--accent);
+}
+
+/* HEBERGEURS */
+.host-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.host-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  transition: all 0.2s;
+  opacity: 0;
+  transform: scale(0.97);
+}
+.host-card.show { animation: popIn 0.4s forwards; }
+.host-card:hover { border-color: var(--border2); transform: translateY(-3px); }
+.host-card.star { border-color: var(--gold); }
+
+@keyframes popIn {
+  to { opacity: 1; transform: scale(1); }
+}
+
+.host-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.host-emoji {
+  width: 44px; height: 44px;
+  background: var(--surface2);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.host-name { font-size: 16px; font-weight: 700; }
+.host-origin { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.host-stars { color: var(--gold); font-size: 11px; margin-top: 2px; }
+
+.host-tags {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.htag {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--surface2);
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+.host-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 14px;
+  font-weight: 400;
+}
+
+.host-specs { }
+.hspec {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.hspec:last-child { border-bottom: none; }
+.hspec-k { color: var(--muted); }
+.hspec-v { font-family: var(--mono); color: var(--text); }
+.hspec-v.g { color: var(--accent); }
+.hspec-v.w { color: var(--gold); }
+
+/* HOST FILTER */
+.host-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.hf-btn {
+  padding: 7px 18px;
+  font-size: 11px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  cursor: none;
+  transition: all 0.15s;
+}
+.hf-btn:hover { color: var(--text); border-color: var(--text); }
+.hf-btn.on { background: var(--accent); color: #000; border-color: var(--accent); }
+
+/* QUOTE BAND */
+.quote-band {
+  background: var(--accent);
+  padding: 60px 56px;
+  overflow: hidden;
+  position: relative;
+}
+
+.quote-band::before {
+  content: '"';
+  position: absolute;
+  right: 40px;
+  top: -20px;
+  font-family: 'Instrument Serif', serif;
+  font-size: 200px;
+  color: rgba(0,0,0,0.08);
+  line-height: 1;
+}
+
+.quote-band blockquote {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(22px, 3vw, 38px);
+  font-weight: 400;
+  font-style: italic;
+  color: #000;
+  max-width: 800px;
+  line-height: 1.4;
+}
+
+.quote-band cite {
+  display: block;
+  margin-top: 20px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: rgba(0,0,0,0.5);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-style: normal;
+}
+
+/* FOOTER / CONCLUSION */
+.conclusion {
+  padding: 120px 56px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.conclusion::before {
+  content: '';
+  position: absolute;
+  bottom: -100px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,229,160,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.conclusion h2 {
+  font-size: clamp(36px, 6vw, 72px);
+  font-weight: 800;
+  letter-spacing: -2px;
+  margin-bottom: 24px;
+}
+
+.conclusion h2 .it {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.conclusion p {
+  font-size: 16px;
+  color: var(--muted);
+  max-width: 560px;
+  margin: 0 auto 52px;
+  line-height: 1.75;
+  font-weight: 400;
+}
+
+.btn-group {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+}
+
+.btn-primary {
+  padding: 15px 36px;
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 6px;
+  cursor: none;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn-primary:hover { box-shadow: 0 12px 32px rgba(0,229,160,0.3); transform: translateY(-2px); }
+
+.btn-secondary {
+  padding: 15px 36px;
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  cursor: none;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn-secondary:hover { border-color: var(--text); }
+
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 56px;
+  border-top: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* SCROLL TO TOP */
+#top-btn {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  width: 44px;
+  height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: none;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s;
+  z-index: 90;
+}
+#top-btn.visible { opacity: 1; transform: translateY(0); }
+#top-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  nav { padding: 16px 24px; }
+  .nav-links { display: none; }
+  section { padding: 72px 24px; }
+  .hero { padding: 120px 24px 80px; }
+  .section-header { flex-direction: column; gap: 16px; }
+  .def-grid { grid-template-columns: 1fr; }
+  .types-wrap { grid-template-columns: 1fr; }
+  .types-tabs { flex-direction: row; flex-wrap: wrap; }
+  .type-tab { flex: 1; min-width: 140px; }
+  .perf-top { grid-template-columns: 1fr; }
+  .perf-cards { grid-template-columns: 1fr; }
+  .secu-item { grid-template-columns: 1fr; gap: 8px; }
+  .secu-idx { display: none; }
+  .price-grid { grid-template-columns: 1fr 1fr; }
+  .cost-alerts { grid-template-columns: 1fr; }
+  .config-step { grid-template-columns: 1fr; }
+  .step-n { font-size: 28px; }
+  .host-grid { grid-template-columns: 1fr; }
+  .quote-band { padding: 48px 24px; }
+  .conclusion { padding: 80px 24px; }
+  footer { flex-direction: column; gap: 8px; text-align: center; padding: 24px; }
+  .hero-stats { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="ring"></div>
+<div id="progress"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-dot"></div>
+    ServerGuide
+  </div>
+  <ul class="nav-links">
+    <li><a href="#definition">Définition</a></li>
+    <li><a href="#types">Types</a></li>
+    <li><a href="#performance">Performance</a></li>
+    <li><a href="#securite">Sécurité</a></li>
+    <li><a href="#cout">Coût</a></li>
+    <li><a href="#config">Configuration</a></li>
+    <li><a href="#hebergeurs">Hébergeurs</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('hebergeurs').scrollIntoView({behavior:'smooth'})">Choisir un hébergeur</button>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-eyebrow">Guide complet 2026 — Abidjan, Côte d'Ivoire</div>
+  <h1 class="hero-title">Le serveur<br/>d'hébergement,<br/><span class="serif">pilier invisible</span><br/>du web</h1>
+  <p class="hero-desc">Tout ce que vous devez savoir sur les serveurs d'hébergement : définition, types, performance, sécurité, coûts et hébergeurs recommandés pour 2026.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-val">99.9%</div>
+      <div class="hero-stat-label">Uptime requis</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-val">&lt;200ms</div>
+      <div class="hero-stat-label">Réponse idéale</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-val">53%</div>
+      <div class="hero-stat-label">Abandons après 3s</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-val">96%</div>
+      <div class="hero-stat-label">Serveurs sous Linux</div>
+    </div>
+  </div>
+</header>
+
+<!-- DEFINITION -->
+<section id="definition">
+  <div class="section-header">
+    <div class="section-num">01 / 07</div>
+    <div>
+      <h2 class="section-title">Définition &<br/><span class="it">rôle fondamental</span></h2>
+      <p class="section-sub">Un serveur d'hébergement est l'ordinateur connecté en permanence à Internet qui rend votre présence numérique possible — 24h/24, 7j/7, partout dans le monde.</p>
+    </div>
+  </div>
+  <div class="def-grid">
+    <div class="def-card">
+      <div class="def-card-icon" style="background:rgba(0,229,160,0.1);">🖥️</div>
+      <h3>La définition fondamentale</h3>
+      <p>Un serveur d'hébergement stocke vos fichiers (HTML, images, bases de données) et les envoie à tout utilisateur qui en fait la demande via Internet. Sans lui, aucun site n'existe pour le monde extérieur.</p>
+      <span class="chip">infrastructure</span>
+    </div>
+    <div class="def-card">
+      <div class="def-card-icon" style="background:rgba(77,159,255,0.1);">🌐</div>
+      <h3>Le protocole HTTP / HTTPS</h3>
+      <p>Quand vous tapez une adresse dans votre navigateur, celui-ci envoie une requête HTTP au serveur. Celui-ci répond en quelques millisecondes avec les fichiers demandés. Ce dialogue client-serveur est la base de tout le web.</p>
+      <span class="chip">HTTP / HTTPS / TLS</span>
+    </div>
+    <div class="def-card">
+      <div class="def-card-icon" style="background:rgba(245,200,66,0.1);">📡</div>
+      <h3>DNS — L'annuaire d'Internet</h3>
+      <p>Le DNS traduit un nom de domaine lisible (monsite.com) en adresse IP numérique. Sans DNS, naviguer sur le web serait aussi pénible que composer des numéros à 12 chiffres — impossible en pratique.</p>
+      <span class="chip">DNS / IP / Propagation</span>
+    </div>
+    <div class="def-card">
+      <div class="def-card-icon" style="background:rgba(255,107,53,0.1);">⏱️</div>
+      <h3>L'uptime, mesure de fiabilité</h3>
+      <p>L'uptime désigne le temps pendant lequel un serveur est opérationnel. 99.9% signifie moins de 9 heures d'indisponibilité par an. C'est le seuil minimum pour tout projet sérieux — chaque minute d'interruption coûte en crédibilité et en revenus.</p>
+      <span class="chip">uptime / disponibilité / SLA</span>
+    </div>
+  </div>
+</section>
+
+<!-- TYPES -->
+<section id="types">
+  <div class="section-header">
+    <div class="section-num">02 / 07</div>
+    <div>
+      <h2 class="section-title">4 types,<br/><span class="it">4 réalités</span></h2>
+      <p class="section-sub">Il n'existe pas un hébergement universel. Chaque type répond à des besoins précis, des budgets différents et implique des compromis que tout décideur doit connaître.</p>
+    </div>
+  </div>
+  <div class="types-wrap">
+    <div class="types-tabs">
+      <button class="type-tab active" onclick="showType('mutualise', this)">
+        <div class="type-tab-icon">👥</div> Mutualisé
+      </button>
+      <button class="type-tab" onclick="showType('vps', this)">
+        <div class="type-tab-icon">⚡</div> VPS
+      </button>
+      <button class="type-tab" onclick="showType('dedie', this)">
+        <div class="type-tab-icon">🔒</div> Dédié
+      </button>
+      <button class="type-tab" onclick="showType('cloud', this)">
+        <div class="type-tab-icon">☁️</div> Cloud
+      </button>
+    </div>
+    <div>
+      <div class="type-panel active" id="p-mutualise">
+        <div class="type-panel-inner">
+          <h3>Hébergement mutualisé</h3>
+          <span class="badge badge-green">Budget serré · Débutants</span>
+          <p class="pitch">"Pour démarrer un blog, un site vitrine ou un portfolio, le mutualisé est le choix rationnel : coût minimal, configuration nulle, idéal pour apprendre. Son seul défaut réel est de ne pas grandir avec vous."</p>
+          <div class="spec-table">
+            <div class="spec-row"><span class="spec-key">Prix mensuel</span><span class="spec-val s-green">1 000 – 5 000 F CFA</span></div>
+            <div class="spec-row"><span class="spec-key">Performance</span><span class="spec-val s-orange">Limitée (voisins)</span></div>
+            <div class="spec-row"><span class="spec-key">Contrôle</span><span class="spec-val s-orange">Faible (cPanel)</span></div>
+            <div class="spec-row"><span class="spec-key">Idéal pour</span><span class="spec-val">Blog, vitrine, débutants</span></div>
+            <div class="spec-row"><span class="spec-key">Hébergeurs</span><span class="spec-val">Hostinger, OVH, CI-Hosting</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="type-panel" id="p-vps">
+        <div class="type-panel-inner">
+          <h3>Serveur VPS</h3>
+          <span class="badge badge-blue">Meilleur rapport qualité/prix</span>
+          <p class="pitch">"Le VPS est le meilleur compromis de l'hébergement. Vous bénéficiez d'une isolation réelle, d'une liberté de configuration totale, et d'une performance stable — sans payer le prix d'un serveur entier."</p>
+          <div class="spec-table">
+            <div class="spec-row"><span class="spec-key">Prix mensuel</span><span class="spec-val s-green">5 000 – 50 000 F CFA</span></div>
+            <div class="spec-row"><span class="spec-key">Performance</span><span class="spec-val s-green">Bonne à excellente</span></div>
+            <div class="spec-row"><span class="spec-key">Contrôle</span><span class="spec-val s-green">Total (root access)</span></div>
+            <div class="spec-row"><span class="spec-key">Idéal pour</span><span class="spec-val">PME, e-commerce, API</span></div>
+            <div class="spec-row"><span class="spec-key">Hébergeurs</span><span class="spec-val">DigitalOcean, OVH, Vultr</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="type-panel" id="p-dedie">
+        <div class="type-panel-inner">
+          <h3>Serveur dédié</h3>
+          <span class="badge badge-orange">Haute performance · Grandes entreprises</span>
+          <p class="pitch">"Quand votre activité génère un trafic massif ou requiert des traitements intensifs, le serveur dédié n'est plus un luxe — c'est une nécessité technique. Le coût devient dérisoire face à l'impact d'une défaillance."</p>
+          <div class="spec-table">
+            <div class="spec-row"><span class="spec-key">Prix mensuel</span><span class="spec-val s-orange">50 000 – 200 000 F CFA</span></div>
+            <div class="spec-row"><span class="spec-key">Performance</span><span class="spec-val s-green">Maximum absolu</span></div>
+            <div class="spec-row"><span class="spec-key">Contrôle</span><span class="spec-val s-green">Total (matériel inclus)</span></div>
+            <div class="spec-row"><span class="spec-key">Idéal pour</span><span class="spec-val">Grandes plateformes, jeux</span></div>
+            <div class="spec-row"><span class="spec-key">Hébergeurs</span><span class="spec-val">OVH Baremetal, Hetzner</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="type-panel" id="p-cloud">
+        <div class="type-panel-inner">
+          <h3>Cloud hosting</h3>
+          <span class="badge badge-gold">Scalabilité · Startups · Avenir</span>
+          <p class="pitch">"Le cloud représente l'avenir de l'hébergement : élasticité instantanée, résilience architecturale, et paiement à l'usage. Pour une startup en croissance, c'est la seule option qui ne vous freine pas."</p>
+          <div class="spec-table">
+            <div class="spec-row"><span class="spec-key">Prix</span><span class="spec-val s-green">Pay-as-you-go</span></div>
+            <div class="spec-row"><span class="spec-key">Performance</span><span class="spec-val s-green">Très haute, auto-scalable</span></div>
+            <div class="spec-row"><span class="spec-key">Résilience</span><span class="spec-val s-green">Maximale (multi-zone)</span></div>
+            <div class="spec-row"><span class="spec-key">Idéal pour</span><span class="spec-val">Startups, apps à fort trafic</span></div>
+            <div class="spec-row"><span class="spec-key">Hébergeurs</span><span class="spec-val">AWS, Google Cloud, Azure</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<div class="quote-band">
+  <blockquote>"53% des visiteurs abandonnent un site qui met plus de 3 secondes à charger. La performance de votre serveur n'est pas un détail technique — c'est votre première impression."</blockquote>
+  <cite>Think with Google · Données 2024-2026</cite>
+</div>
+
+<!-- PERFORMANCE -->
+<section id="performance">
+  <div class="section-header">
+    <div class="section-num">03 / 07</div>
+    <div>
+      <h2 class="section-title">Performance &<br/><span class="it">vitesse</span></h2>
+      <p class="section-sub">La vitesse n'est pas un avantage concurrentiel — c'est une exigence minimale. Chaque milliseconde perdue se traduit en visiteurs perdus et en revenus manqués.</p>
+    </div>
+  </div>
+  <div class="perf-top">
+    <div class="perf-stat">
+      <div class="perf-num a">&lt;200ms</div>
+      <div class="perf-lbl">Temps de réponse idéal</div>
+      <p class="perf-ctx">Au-delà, l'utilisateur perçoit un délai. C'est le seuil d'or des bonnes pratiques serveur.</p>
+    </div>
+    <div class="perf-stat">
+      <div class="perf-num b">-7%</div>
+      <div class="perf-lbl">Conversions / seconde perdue</div>
+      <p class="perf-ctx">Chaque seconde supplémentaire fait chuter le taux de conversion de 7%. La vitesse rapporte.</p>
+    </div>
+    <div class="perf-stat">
+      <div class="perf-num c">80%</div>
+      <div class="perf-lbl">Réduction avec compression</div>
+      <p class="perf-ctx">Gzip ou Brotli réduisent le poids des fichiers de 60 à 80% sans perte de qualité visible.</p>
+    </div>
+  </div>
+  <div class="perf-cards">
+    <div class="perf-card">
+      <h4>📍 Localisation du serveur</h4>
+      <p>La distance physique entre le serveur et l'utilisateur génère de la latence incompressible. Un serveur à Paris répond en ~30ms depuis Abidjan. Un serveur à Lagos fait encore mieux. Pour un public africain, le choix géographique du datacenter est non négociable.</p>
+      <div class="tools">
+        <span class="tool-tag">Paris = ~30ms</span>
+        <span class="tool-tag">Lagos = ~15ms</span>
+        <span class="tool-tag">USA = ~200ms</span>
+      </div>
+    </div>
+    <div class="perf-card">
+      <h4>🌍 CDN — Réseau de diffusion mondial</h4>
+      <p>Un CDN duplique vos fichiers statiques sur des serveurs répartis à travers le monde. L'utilisateur reçoit les données depuis le point le plus proche de lui. Cloudflare offre cette technologie gratuitement et réduit la charge de votre serveur de 60 à 90%.</p>
+      <div class="tools">
+        <span class="tool-tag">Cloudflare (gratuit)</span>
+        <span class="tool-tag">AWS CloudFront</span>
+        <span class="tool-tag">BunnyCDN</span>
+      </div>
+    </div>
+    <div class="perf-card">
+      <h4>💾 Cache — La mémoire qui accélère tout</h4>
+      <p>Le cache évite de recalculer une page à chaque visite. Redis ou Memcached accélèrent les requêtes base de données. Le cache navigateur conserve les ressources côté client. Ensemble, ils peuvent rendre votre site 10× plus rapide sans changer de serveur.</p>
+      <div class="tools">
+        <span class="tool-tag">Redis</span>
+        <span class="tool-tag">Memcached</span>
+        <span class="tool-tag">Varnish</span>
+        <span class="tool-tag">Nginx Cache</span>
+      </div>
+    </div>
+    <div class="perf-card">
+      <h4>📊 Monitoring — Surveiller pour anticiper</h4>
+      <p>Un serveur non monitoré est une bombe à retardement. Des outils gratuits comme UptimeRobot alertent par email ou SMS dès qu'un site tombe. Netdata offre une vue en temps réel. Identifier un pic de charge avant qu'il ne provoque une panne, c'est la différence entre un incident et une catastrophe.</p>
+      <div class="tools">
+        <span class="tool-tag">UptimeRobot</span>
+        <span class="tool-tag">Grafana</span>
+        <span class="tool-tag">Netdata</span>
+        <span class="tool-tag">Prometheus</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITE -->
+<section id="securite">
+  <div class="section-header">
+    <div class="section-num">04 / 07</div>
+    <div>
+      <h2 class="section-title">Sécurité &<br/><span class="it">protection</span></h2>
+      <p class="section-sub">Un serveur non sécurisé est une invitation ouverte pour les attaquants. Les conséquences d'une faille vont de la perte de données à la destruction totale de votre réputation.</p>
+    </div>
+  </div>
+  <div class="secu-items">
+    <div class="secu-item">
+      <span class="secu-idx">01 —</span>
+      <div class="secu-name">SSL / HTTPS</div>
+      <div class="secu-desc">Sans SSL, les navigateurs affichent "Site non sécurisé" et Google pénalise votre référencement. Let's Encrypt fournit des certificats gratuits renouvelés automatiquement. Il n'existe aucune justification pour rester en HTTP en 2026.</div>
+      <span class="secu-level lv-crit">Obligatoire</span>
+    </div>
+    <div class="secu-item">
+      <span class="secu-idx">02 —</span>
+      <div class="secu-name">Protection DDoS</div>
+      <div class="secu-desc">Une attaque DDoS sature votre serveur de milliers de fausses requêtes jusqu'à l'effondrement. Cloudflare gratuit offre une protection efficace pour la majorité des cas. Pour les projets critiques : Cloudflare Pro ou AWS Shield.</div>
+      <span class="secu-level lv-crit">Critique</span>
+    </div>
+    <div class="secu-item">
+      <span class="secu-idx">03 —</span>
+      <div class="secu-name">Sauvegardes 3-2-1</div>
+      <div class="secu-desc">3 copies de vos données, sur 2 supports différents, dont 1 hors site. Un piratage, une erreur humaine ou une panne peut effacer des années de travail en quelques secondes sans backup fiable. Automatisez et testez régulièrement.</div>
+      <span class="secu-level lv-crit">Critique</span>
+    </div>
+    <div class="secu-item">
+      <span class="secu-idx">04 —</span>
+      <div class="secu-name">SSH sécurisé</div>
+      <div class="secu-desc">Désactivez l'accès root direct, utilisez des clés SSH plutôt que des mots de passe, changez le port par défaut (22), et installez fail2ban pour bloquer automatiquement les tentatives d'intrusion répétées. Ces mesures éliminent 95% des attaques automatisées.</div>
+      <span class="secu-level lv-imp">Important</span>
+    </div>
+    <div class="secu-item">
+      <span class="secu-idx">05 —</span>
+      <div class="secu-name">Mises à jour système</div>
+      <div class="secu-desc">80% des piratages exploitent des failles connues dans des logiciels non mis à jour. Activez les mises à jour automatiques de sécurité. Sur Ubuntu/Debian, unattended-upgrades s'en charge seul. Négliger une mise à jour critique, c'est laisser une fenêtre ouverte.</div>
+      <span class="secu-level lv-bon">Bon à faire</span>
+    </div>
+  </div>
+</section>
+
+<!-- COUT -->
+<section id="cout">
+  <div class="section-header">
+    <div class="section-num">05 / 07</div>
+    <div>
+      <h2 class="section-title">Coût &<br/><span class="it">tarification</span></h2>
+      <p class="section-sub">L'hébergement est souvent le dernier poste de budget considéré — et le premier à causer des problèmes quand il est mal choisi. Voici les réalités tarifaires en 2026.</p>
+    </div>
+  </div>
+  <div class="price-grid">
+    <div class="price-card">
+      <span class="price-top-badge">Entrée de gamme</span>
+      <div class="price-type-name">Mutualisé</div>
+      <div class="price-amount">1 000 – 5 000 F CFA / mois</div>
+      <ul class="price-features">
+        <li class="price-feature">Domaine inclus (an 1)</li>
+        <li class="price-feature">SSL Let's Encrypt</li>
+        <li class="price-feature">cPanel ou Plesk</li>
+        <li class="price-feature">Support email</li>
+        <li class="price-feature">Ressources partagées</li>
+      </ul>
+    </div>
+    <div class="price-card best">
+      <span class="price-top-badge">★ Recommandé 2026</span>
+      <div class="price-type-name">VPS</div>
+      <div class="price-amount">5 000 – 50 000 F CFA / mois</div>
+      <ul class="price-features">
+        <li class="price-feature">Root access complet</li>
+        <li class="price-feature">Ressources dédiées</li>
+        <li class="price-feature">Stack personnalisable</li>
+        <li class="price-feature">SSL gratuit</li>
+        <li class="price-feature">Meilleur rapport Q/P</li>
+      </ul>
+    </div>
+    <div class="price-card">
+      <span class="price-top-badge">Haute performance</span>
+      <div class="price-type-name">Dédié</div>
+      <div class="price-amount">50 000 – 200 000 F CFA / mois</div>
+      <ul class="price-features">
+        <li class="price-feature">Serveur physique entier</li>
+        <li class="price-feature">Performance maximale</li>
+        <li class="price-feature">Aucun partage</li>
+        <li class="price-feature">Pour gros projets</li>
+        <li class="price-feature">SLA garantie</li>
+      </ul>
+    </div>
+    <div class="price-card">
+      <span class="price-top-badge">Scalable</span>
+      <div class="price-type-name">Cloud</div>
+      <div class="price-amount">Variable — pay-as-you-go</div>
+      <ul class="price-features">
+        <li class="price-feature">AWS / GCP / Azure</li>
+        <li class="price-feature">Scalabilité instantanée</li>
+        <li class="price-feature">Haute disponibilité</li>
+        <li class="price-feature">Facturation à l'usage</li>
+        <li class="price-feature">Idéal startups</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cost-alerts">
+    <div class="cost-alert">
+      <h4>⚠️ Les coûts cachés, piège classique</h4>
+      <p>Beaucoup d'hébergeurs affichent un prix d'appel attractif qui cache la réalité du coût total : renouvellement du domaine (2 à 5× le prix initial), SSL payant, sauvegardes en option, bande passante dépassée, support premium obligatoire. Vérifiez toujours le prix de renouvellement avant de vous engager.</p>
+    </div>
+    <div class="cost-alert">
+      <h4>💡 Réduire les coûts intelligemment</h4>
+      <p>Commencez avec un hébergement adapté à votre trafic actuel, pas à votre trafic rêvé. Utilisez Cloudflare gratuitement pour réduire la bande passante. Choisissez un engagement annuel (20 à 40% moins cher). Pour les sites statiques : Vercel ou Netlify offrent un plan gratuit très généreux.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONFIG -->
+<section id="config">
+  <div class="section-header">
+    <div class="section-num">06 / 07</div>
+    <div>
+      <h2 class="section-title">Configuration<br/><span class="it">technique</span></h2>
+      <p class="section-sub">Cinq étapes fondamentales pour configurer un serveur solide et fiable. S'y prendre correctement dès le départ évite des heures de débogage plus tard.</p>
+    </div>
+  </div>
+  <div class="config-steps">
+    <div class="config-step">
+      <div class="step-n">01</div>
+      <div>
+        <h4>Choisir le bon système d'exploitation</h4>
+        <p>Linux représente 96% des serveurs web dans le monde — stabilité, sécurité, performance et gratuité. Ubuntu LTS est le choix recommandé pour les débutants : grande communauté, documentation abondante, mises à jour longue durée garanties.</p>
+        <div class="step-tags">
+          <span class="step-tag">Ubuntu LTS</span>
+          <span class="step-tag">Debian</span>
+          <span class="step-tag">CentOS</span>
+          <span class="step-tag">AlmaLinux</span>
+        </div>
+      </div>
+      <div></div>
+    </div>
+    <div class="config-step">
+      <div class="step-n">02</div>
+      <div>
+        <h4>Installer une stack LAMP ou LEMP</h4>
+        <p>La stack LEMP (Linux + Nginx + MySQL + PHP) est la combinaison de référence pour héberger un site dynamique. Nginx est préféré à Apache pour sa gestion efficace des connexions simultanées et sa faible consommation mémoire. Base de millions d'applications en production.</p>
+        <div class="step-tags">
+          <span class="step-tag">Nginx</span>
+          <span class="step-tag">MySQL / MariaDB</span>
+          <span class="step-tag">PHP</span>
+          <span class="step-tag">Node.js</span>
+        </div>
+      </div>
+      <div></div>
+    </div>
+    <div class="config-step">
+      <div class="step-n">03</div>
+      <div>
+        <h4>Configurer le DNS et le nom de domaine</h4>
+        <p>Le DNS fait le lien entre votre nom de domaine et l'IP de votre serveur. L'enregistrement A pointe vers votre IP, le CNAME crée des alias, le MX gère les emails. La propagation DNS prend de 1 à 48 heures — à anticiper lors de toute migration.</p>
+        <div class="step-tags">
+          <span class="step-tag">Enregistrement A</span>
+          <span class="step-tag">CNAME</span>
+          <span class="step-tag">MX</span>
+          <span class="step-tag">TTL</span>
+        </div>
+      </div>
+      <div></div>
+    </div>
+    <div class="config-step">
+      <div class="step-n">04</div>
+      <div>
+        <h4>Sécuriser les variables d'environnement</h4>
+        <p>Ne jamais stocker des mots de passe ou clés API dans le code source — ils se retrouveraient exposés dans chaque commit Git. Les fichiers .env séparent la configuration sensible du code. Règle de sécurité fondamentale que même les développeurs expérimentés négligent parfois.</p>
+        <div class="step-tags">
+          <span class="step-tag">.env</span>
+          <span class="step-tag">dotenv</span>
+          <span class="step-tag">Secrets Manager</span>
+          <span class="step-tag">Vault</span>
+        </div>
+      </div>
+      <div></div>
+    </div>
+    <div class="config-step">
+      <div class="step-n">05</div>
+      <div>
+        <h4>Mettre en place le monitoring</h4>
+        <p>Un serveur non surveillé est un serveur dont on découvre les problèmes quand il est trop tard. UptimeRobot alerte gratuitement par email/SMS dès qu'un site tombe. Netdata offre une vue en temps réel de CPU, RAM, disque et réseau. Grafana pour les tableaux de bord avancés.</p>
+        <div class="step-tags">
+          <span class="step-tag">UptimeRobot</span>
+          <span class="step-tag">Netdata</span>
+          <span class="step-tag">Grafana</span>
+          <span class="step-tag">Prometheus</span>
+        </div>
+      </div>
+      <div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HEBERGEURS -->
+<section id="hebergeurs">
+  <div class="section-header">
+    <div class="section-num">07 / 07</div>
+    <div>
+      <h2 class="section-title">Hébergeurs<br/><span class="it">recommandés 2026</span></h2>
+      <p class="section-sub">Les meilleurs hébergeurs du marché, sélectionnés pour leur performance, fiabilité, tarification et pertinence pour un public francophone et africain.</p>
+    </div>
+  </div>
+  <div class="host-filters">
+    <button class="hf-btn on" onclick="filterHost('all', this)">Tous</button>
+    <button class="hf-btn" onclick="filterHost('debutant', this)">Débutants</button>
+    <button class="hf-btn" onclick="filterHost('pro', this)">Professionnels</button>
+    <button class="hf-btn" onclick="filterHost('cloud', this)">Cloud</button>
+    <button class="hf-btn" onclick="filterHost('gratuit', this)">Gratuit</button>
+    <button class="hf-btn" onclick="filterHost('africa', this)">Proche CI</button>
+  </div>
+  <div class="host-grid" id="host-grid">
+
+    <div class="host-card star" data-cat="debutant pro africa">
+      <div class="host-top">
+        <div class="host-emoji">🌐</div>
+        <div>
+          <div class="host-name">Hostinger</div>
+          <div class="host-origin">🇱🇹 Lituanie · International</div>
+          <div class="host-stars">★★★★★ N°1 2026</div>
+        </div>
+      </div>
+      <div class="host-tags">
+        <span class="htag">Mutualisé</span><span class="htag">VPS</span><span class="htag">Cloud</span><span class="htag">WordPress</span>
+      </div>
+      <p class="host-desc">Le plus populaire en 2026. Interface hPanel intuitive, performances excellentes et prix parmi les plus bas. Idéal pour débutants comme professionnels.</p>
+      <div class="host-specs">
+        <div class="hspec"><span class="hspec-k">Prix mutualisé</span><span class="hspec-v g">~2 500 F CFA/mois</span></div>
+        <div class="hspec"><span class="hspec-k">Uptime garanti</span><span class="hspec-v g">99.9%</span></div>
+        <div class="hspec"><span class="hspec-k">SSL gratuit</span><span class="hspec-v g">Oui</span></div>
+        <div class="hspec"><span class="hspec-k">Support</span><span class="hspec-v">24h/24 chat</span></div>
+      </div>
+    </div>
+
+    <div class="host-card star" data-cat="pro africa">
+      <div class="host-top">
+        <div class="host-emoji">🪐</div>
+        <div>
+          <div class="host-name">PlanetHoster</div>
+          <div class="host-origin">🇨🇦 Canada · Francophone</div>
+          <div class="host-stars">★★★★★ Meilleur pro</div>
+        </div>
+      </div>
+      <div class="host-tags">
+        <span class="htag">Mutualisé</span><span class="htag">VPS</span><span class="htag">Dédié</span><span class="htag">Francophone</span>
+      </div>
+      <p class="host-desc">Meilleur équilibre prix/performance 2026. Support francophone exceptionnel 24h/24, tarification transparente, datacenter à Paris proche d'Abidjan.</p>
+      <div class="host-specs">
+        <div class="hspec"><span class="hspec-k">Sites illimités</span><span class="hspec-v g">Oui</span></div>
+        <div class="hspec"><span class="hspec-k">SSL + CDN</span><span class="hspec-v g">Inclus</span></div>
+        <div class="hspec"><span class="hspec-k">Support</span><span class="hspec-v g">FR 24h/24</span></div>
+        <div class="hspec"><span class="hspec-k">Datacenter Paris</span><span class="hspec-v g">Oui</span></div>
+      </div>
+    </div>
+
+    <div class="host-card" data-cat="debutant pro africa">
+      <div class="host-top">
+        <div class="host-emoji">☁️</div>
+        <div>
+          <div class="host-name">OVHcloud</div>
+          <div class="host-origin">🇫🇷 France · Leader EU</div>
+          <div class="host-stars">★★★★☆</div>
+        </div>
+      </div>
+      <div class="host-tags">
+        <span class="htag">Mutualisé</span><span class="htag">VPS</span><span class="htag">Dédié</span><span class="htag">Cloud</span>
+      </div>
+      <p class="host-desc">Leader de l'hébergement en France, 33 datacenters Europe + Canada, conforme RGPD. Large gamme d'offres pour tous les budgets.</p>
+      <div class="host-specs">
+        <div class="hspec"><span class="hspec-k">Prix mutualisé</span><span class="hspec-v g">Dès 1 500 F CFA/mois</span></div>
+        <div class="hspec"><span class="hspec-k">Anti-DDoS</span><span class="hspec-v g">Inclus</span></div>
+        <div class="hspec"><span class="hspec-k">Datacenters</span><span class="hspec-v">33 (EU + Canada)</span></div>
+        <div class="hspec"><span class="hspec-k">Support</span><span class="hspec-v w">Variable</span></div>
+      </div>
+    </div>
+
+    <div class="host-card" data-cat="pro">
+      <div class="host-top">
+        <div class="host-emoji">🌿</div>
+        <div>
+          <div class="host-name">SiteGround</div>
+          <div class="host-origin">🇧🇬 Bulgarie · Premium</div>
+          <div class="host-stars">★★★★★</div>
+        </div>
+      </div>
+      <div class="host-tags">
+        <span class="htag">Cloud</span><span class="htag">WordPress</span><span class="htag">WooCommerce</span>
+      </div>
+      <p class="host-desc">Infrastructure basée sur Google Cloud, performances parmi les meilleures du marché. Support ultra-réactif justifiant un prix légèrement plus élevé.</p>
+      <div class="host-specs">
+        <div class="hspec"><span class="hspec-k">Prix</span><span class="hspec-v w">~6 000 F CFA/mois</span></div>
+        <div class="hspec"><span class="hspec-k">Infrastructure</span><span class="hspec-v g">Google Cloud</span></div>
+        <div class="hspec"><span class="hspec-k">SSL + CDN</span><span class="hspec-v g">Oui</span></div>
+        <div class="hspec"><span class="hspec-k">Support</span><span class="hspec-v g">Chat 24h réactif</span></div>
+      </div>
+    </div>
+
+    <div class="host-card" data-cat="cloud pro">
+      <div class="host-top">
+        <div class="host-emoji">☁️</div>
+        <div>
+          <div class="host-name">Amazon AWS</div>
+          <div class="host-origin">🇺🇸 USA · Leader mondial cloud</div>
+          <div class="host-stars">★★★★★</div>
+        </div>
+      </div>
+      <div class="host-tags">
+        <span class="htag">Cloud</span><span class="htag">Scalable</span><span class="htag">Entreprises</span><span class="htag">30+ régions</span>
+      </div>
+      <p class="host-desc">Leader mondial du cloud public. Puissance, redondance et scalabilité quasi-infinie. Idéal pour les projets à fort trafic et architectures complexes.</p>
+      <div class="host-specs">
+        <div class="hspec"><span class="hspec-k">Prix</span><span class="hspec-v g">Pay-as-you-go</span></div>
+        <div class="hspec"><span class="hspec-k">Uptime</span><span class="hspec-v g">99.99%</span></div>
+        <div class="hspec"><span class="hspec-k">Régions</span><span class="hspec-v">30+ mondial</span></div>
+        <div class="hspec"><span class="hspec-k">Difficulté</span><span class="hspec-v w">Avancé</span></div>
+      </div>
+    </div>
+
+    <div class="host-card" data-cat="pro">
+      <div class="host-top">
+        <div class="host-emoji">⚡</div>
+        <div>
+          <div class="host-name">Kinsta</div>
+          <div class="host-origin">🇺🇸 USA · WordPress Premium</div>
+          <div class="host-stars">★★★★★</div>
+        </div>
+      </div>
+      <div class="host-tags">
+        <span class="htag">WordPress géré</span><span class="htag">Google Cloud</span><span class="htag">SEO</span>
+      </div>
+      <p class="host-desc">L'hébergement WordPress le plus performant selon les tests SEO. Entièrement géré sur Google Cloud avec support d'experts WordPress.</p>
+      <div class="host-specs">
+        <div class="hspec"><span class="hspec-k">Prix</span><span class="hspec-v w">Dès 20 000 F CFA/mois</span></div>
+        <div class="hspec"><span class="hspec-k">Infrastructure</span><span class="hspec-v g">Google Cloud C2</span></div>
+        <div class="hspec"><span class="hspec-k">CDN Cloudflare</span><span class="hspec-v g">Intégré</span></div>
+        <div class="hspec"><span class="hspec-k">Public</span><span class="hspec-v">Business & agences</span></div>
+      </div>
+    </div>
+
+    <div class="host-card" data-cat="debutant pro africa">
+      <div class="host-top">
+        <div class="host-emoji">🌀</div>
+        <div>
+          <div class="host-name">o2switch</div>
+          <div class="host-origin">🇫🇷 France · Tout illimité</div>
+          <div class="host-stars">★★★★☆</div>
+        </div>
+      </div>
+      <div class="host-tags">
+        <span class="htag">Mutualisé</span><span class="htag">Illimité</span><span class="htag">Made in France</span>
+      </div>
+      <p class="host-desc">Très apprécié pour son offre unique "tout illimité" à prix fixe. Sites, BDD, emails, bande passante illimités. Excellente réputation communauté francophone.</p>
+      <div class="host-specs">
+        <div class="hspec"><span class="hspec-k">Prix</span><span class="hspec-v g">~4 500 F CFA/mois</span></div>
+        <div class="hspec"><span class="hspec-k">Sites illimités</span><span class="hspec-v g">Oui</span></div>
+        <div class="hspec"><span class="hspec-k">Datacenter</span><span class="hspec-v g">France (Clermont)</span></div>
+        <div class="hspec"><span class="hspec-k">Support</span><span class="hspec-v g">FR réactif</span></div>
+      </div>
+    </div>
+
+    <div class="host-card" data-cat="gratuit pro">
+      <div class="host-top">
+        <div class="host-emoji">🚀</div>
+        <div>
+          <div class="host-name">Vercel / Netlify</div>
+          <div class="host-origin">🇺🇸 USA · Frontend moderne</div>
+          <div class="host-stars">★★★★☆</div>
+        </div>
+      </div>
+      <div class="host-tags">
+        <span class="htag">Gratuit</span><span class="htag">JAMstack</span><span class="htag">CDN global</span><span class="htag">Git</span>
+      </div>
+      <p class="host-desc">Idéal pour sites statiques, apps React/Next.js. CDN mondial intégré, déploiement automatique depuis GitHub. Plan gratuit très généreux pour démarrer.</p>
+      <div class="host-specs">
+        <div class="hspec"><span class="hspec-k">Prix</span><span class="hspec-v g">Gratuit (base)</span></div>
+        <div class="hspec"><span class="hspec-k">SSL auto</span><span class="hspec-v g">Oui</span></div>
+        <div class="hspec"><span class="hspec-k">Déploiement</span><span class="hspec-v g">Auto depuis Git</span></div>
+        <div class="hspec"><span class="hspec-k">Backend/BDD</span><span class="hspec-v w">Limité</span></div>
+      </div>
+    </div>
+
+    <div class="host-card" data-cat="cloud gratuit">
+      <div class="host-top">
+        <div class="host-emoji">🌊</div>
+        <div>
+          <div class="host-name">DigitalOcean</div>
+          <div class="host-origin">🇺🇸 USA · VPS accessible</div>
+          <div class="host-stars">★★★★☆</div>
+        </div>
+      </div>
+      <div class="host-tags">
+        <span class="htag">VPS (Droplets)</span><span class="htag">Kubernetes</span><span class="htag">Développeurs</span>
+      </div>
+      <p class="host-desc">Favori des développeurs pour sa simplicité et son rapport qualité/prix. Droplets (VPS) à partir de 6$/mois. Documentation excellente, interface épurée.</p>
+      <div class="host-specs">
+        <div class="hspec"><span class="hspec-k">Prix VPS</span><span class="hspec-v g">Dès 3 500 F CFA/mois</span></div>
+        <div class="hspec"><span class="hspec-k">Interface</span><span class="hspec-v g">Très simple</span></div>
+        <div class="hspec"><span class="hspec-k">Documentation</span><span class="hspec-v g">Excellente</span></div>
+        <div class="hspec"><span class="hspec-k">Crédit offert</span><span class="hspec-v g">200$ (nouveaux)</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CONCLUSION -->
+<div class="conclusion">
+  <h2>Le serveur, <span class="it">fondation</span><br/>de toute ambition numérique</h2>
+  <p>Comprendre l'hébergement web, c'est maîtriser les fondations de tout projet digital. Performance, sécurité, coût maîtrisé, configuration rigoureuse — ces quatre piliers ne sont pas des options techniques réservées aux experts. Ce sont les bases que tout porteur de projet numérique doit connaître pour construire sur du solide.</p>
+  <div class="btn-group">
+    <a href="#definition" class="btn-primary">Revoir le guide ↑</a>
+    <a href="#hebergeurs" class="btn-secondary">Choisir un hébergeur →</a>
+  </div>
+</div>
+
+<footer>
+  <span>ServerGuide © 2026 — Abidjan, Côte d'Ivoire</span>
+  <span>Définition · Types · Perf · Sécurité · Coût · Config · Hébergeurs</span>
+  <span>Fait avec passion pour le web francophone 🌍</span>
+</footer>
+
+<div id="top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+<script>
+// Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('ring');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  }, 60);
+});
+
+// Progress bar
+window.addEventListener('scroll', () => {
+  const st = document.documentElement.scrollTop;
+  const sh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  document.getElementById('progress').style.width = (st / sh * 100) + '%';
+  document.getElementById('top-btn').classList.toggle('visible', st > 400);
+});
+
+// Type switcher
+function showType(id, btn) {
+  document.querySelectorAll('.type-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.type-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('p-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// Host filter
+function filterHost(cat, btn) {
+  document.querySelectorAll('.hf-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.host-card').forEach((card, i) => {
+    const cats = card.dataset.cat || '';
+    const show = cat === 'all' || cats.includes(cat);
+    card.style.display = show ? 'block' : 'none';
+  });
+}
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('show'), i * 70);
+    }
+  });
+}, { threshold: 0.08 });
+
+document.querySelectorAll('.def-card, .price-card, .secu-item, .config-step, .host-card').forEach(el => {
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
